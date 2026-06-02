@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nelly Rent Car — Dashboard Ejecutivo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0a0e1a; --surface: #111827; --surface2: #1a2235;
+    --border: rgba(255,255,255,0.07); --accent: #00e5a0; --accent2: #4f9eff;
+    --accent3: #ff6b4a; --accent4: #f5c842; --text: #f0f4ff;
+    --muted: #6b7a99; --muted2: #3d4a63;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events: none; z-index: 0;
+  }
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+  header { padding: 28px 0 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; }
+  .logo-area { display: flex; align-items: center; gap: 14px; }
+  .logo-mark { width: 42px; height: 42px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; color: #0a0e1a; }
+  .brand h1 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+  .brand p { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .badge-date { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 14px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent); }
+  .section-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+  .kpi-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 28px; }
+  .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; position: relative; overflow: hidden; transition: border-color .2s, transform .2s; }
+  .kpi-card:hover { border-color: rgba(255,255,255,0.14); transform: translateY(-2px); }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+  .kpi-card.green::before { background: var(--accent); }
+  .kpi-card.blue::before { background: var(--accent2); }
+  .kpi-card.purple::before { background: #a78bfa; }
+  .kpi-card.amber::before { background: var(--accent4); }
+  .kpi-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: 14px; }
+  .kpi-card.green .kpi-icon { background: rgba(0,229,160,0.1); }
+  .kpi-card.blue .kpi-icon { background: rgba(79,158,255,0.1); }
+  .kpi-card.purple .kpi-icon { background: rgba(167,139,250,0.1); }
+  .kpi-card.amber .kpi-icon { background: rgba(245,200,66,0.1); }
+  .kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .kpi-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; line-height: 1; }
+  .kpi-card.green .kpi-value { color: var(--accent); }
+  .kpi-card.blue .kpi-value { color: var(--accent2); }
+  .kpi-card.purple .kpi-value { color: #a78bfa; }
+  .kpi-card.amber .kpi-value { color: var(--accent4); }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; transition: border-color .2s; }
+  .card:hover { border-color: rgba(255,255,255,0.12); }
+  .card-title { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .data-table th { text-align: left; padding: 7px 8px; color: var(--muted); font-weight: 500; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--border); }
+  .data-table th:not(:first-child) { text-align: right; }
+  .data-table td { padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,0.03); color: var(--text); }
+  .data-table td:not(:first-child) { text-align: right; }
+  .data-table tr:last-child td { border-bottom: none; font-weight: 600; color: var(--accent); }
+  .data-table tbody tr:hover td { background: rgba(255,255,255,0.02); }
+  .company-name { max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rev-bar-wrap { display: flex; align-items: center; gap: 6px; }
+  .rev-bar { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent2), var(--accent)); flex-shrink: 0; }
+  .chart-wrap { position: relative; width: 100%; }
+  .sede-row { display: flex; gap: 10px; }
+  .sede-card { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+  .sede-name { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-bottom: 6px; }
+  .sede-units { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 700; }
+  .sede-rev { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .filter-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab { padding: 5px 12px; border-radius: 20px; font-size: 11px; cursor: pointer; border: 1px solid var(--border); color: var(--muted); background: transparent; transition: all .15s; font-family: 'DM Sans', sans-serif; }
+  .tab.active { background: var(--accent); color: #0a0e1a; border-color: var(--accent); font-weight: 600; }
+  .tab:hover:not(.active) { border-color: rgba(255,255,255,0.2); color: var(--text); }
+  .ind-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+  .yield-ring { display: flex; align-items: center; gap: 20px; padding: 8px 0; }
+  .ring-chart { position: relative; width: 100px; height: 100px; flex-shrink: 0; }
+  .ring-chart canvas { position: absolute; inset: 0; }
+  .ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring-val { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; color: var(--accent); }
+  .ring-sub { font-size: 9px; color: var(--muted); }
+  .yield-stats { display: flex; flex-direction: column; gap: 10px; }
+  .yield-stat-label { font-size: 10px; color: var(--muted); }
+  .yield-stat-val { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .kpi-card, .card { animation: fadeUp .4s ease both; }
+  .kpi-card:nth-child(1){animation-delay:.05s} .kpi-card:nth-child(2){animation-delay:.10s} .kpi-card:nth-child(3){animation-delay:.15s}
+  ::-webkit-scrollbar{width:6px} ::-webkit-scrollbar-track{background:var(--bg)} ::-webkit-scrollbar-thumb{background:var(--muted2);border-radius:3px}
+  footer { border-top: 1px solid var(--border); padding: 16px 0; text-align: center; font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-inner">
+      <div class="logo-area">
+        <div class="logo-mark">NR</div>
+        <div class="brand">
+          <h1>Nelly Rent Car</h1>
+          <p>Dashboard Ejecutivo · Operaciones &amp; Comercial</p>
+        </div>
+      </div>
+      <div class="badge-date">Corte: 21 Mayo 2026</div>
+    </div>
+  </header>
+
+  <!-- KPIs comercial -->
+  <div class="section-label">Actividad Comercial</div>
+  <div class="kpi-grid">
+    <div class="kpi-card green">
+      <div class="kpi-icon">🚗</div>
+      <div class="kpi-label">Unidades Rentadas</div>
+      <div class="kpi-value">164</div>
+      <div class="kpi-sub">Contratos activos leasing</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-label">Revenue Total</div>
+      <div class="kpi-value">$205,811</div>
+      <div class="kpi-sub">Ingresos del período</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-icon">🏢</div>
+      <div class="kpi-label">Clientes Activos</div>
+      <div class="kpi-value">36</div>
+      <div class="kpi-sub">Empresas con contratos</div>
+    </div>
+  </div>
+
+  <!-- KPIs activo -->
+  <div class="section-label">Costo de Activo — 164 Unidades Rentadas</div>
+  <div class="kpi-grid-2">
+    <div class="kpi-card amber">
+      <div class="kpi-icon">📊</div>
+      <div class="kpi-label">Costo Activo Total (USD)</div>
+      <div class="kpi-value">$5.53M</div>
+      <div class="kpi-sub">158 / 164 veh. con precio registrado</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-icon">📈</div>
+      <div class="kpi-label">Yield Revenue / Activo</div>
+      <div class="kpi-value">3.72%</div>
+      <div class="kpi-sub">Rentabilidad mensual</div>
+    </div>
+  </div>
+
+  <!-- ACTIVIDAD COMERCIAL POR INDUSTRIA -->
+  <div class="section-label">Actividad Comercial por Industria</div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Revenue por industria</div>
+      <table class="data-table">
+        <thead><tr><th>Industria</th><th>Cli.</th><th>Veh.</th><th>Revenue</th></tr></thead>
+        <tbody>
+          <tr><td><span class="ind-dot" style="background:#4f9eff"></span>Energía &amp; Industrial</td><td>3</td><td>44</td><td>$54,470</td></tr>
+          <tr><td><span class="ind-dot" style="background:#00e5a0"></span>Manufactura / Industria</td><td>1</td><td>37</td><td>$48,823</td></tr>
+          <tr><td><span class="ind-dot" style="background:#a78bfa"></span>Construcción &amp; Obras</td><td>9</td><td>30</td><td>$42,261</td></tr>
+          <tr><td><span class="ind-dot" style="background:#f5c842"></span>Servicios Técnicos</td><td>1</td><td>9</td><td>$11,709</td></tr>
+          <tr><td><span class="ind-dot" style="background:#34d399"></span>Energía Renovable</td><td>3</td><td>5</td><td>$7,011</td></tr>
+          <tr><td><span class="ind-dot" style="background:#6b7a99"></span>Otros / Corporativo</td><td>4</td><td>5</td><td>$6,105</td></tr>
+          <tr><td><span class="ind-dot" style="background:#fb923c"></span>Comercio &amp; Distrib.</td><td>2</td><td>6</td><td>$5,201</td></tr>
+          <tr><td><span class="ind-dot" style="background:#ff6b4a"></span>Seguridad &amp; Prot.</td><td>2</td><td>10</td><td>$4,892</td></tr>
+          <tr><td><span class="ind-dot" style="background:#f472b6"></span>Alimentos &amp; Beb.</td><td>2</td><td>3</td><td>$4,408</td></tr>
+          <tr><td><span class="ind-dot" style="background:#818cf8"></span>Otros sectores</td><td>9</td><td>15</td><td>$20,931</td></tr>
+          <tr><td>Total</td><td>36</td><td>164</td><td>$205,811</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Revenue por industria (gráfica)</div>
+      <div class="chart-wrap" style="height:300px;">
+        <canvas id="barIndustria" role="img" aria-label="Revenue por industria"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORIA POR INDUSTRIA -->
+  <div class="section-label">Categoría de Vehículo por Industria</div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Composición de categorías por industria</div>
+      <div class="chart-wrap" style="height:290px;">
+        <canvas id="stackedCat" role="img" aria-label="Categorías por industria"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Detalle categoría por industria</div>
+      <div class="filter-tabs" id="catTabs">
+        <button class="tab active" onclick="filterCat('all',this)">Todas</button>
+        <button class="tab" onclick="filterCat('Construcción',this)">Constr.</button>
+        <button class="tab" onclick="filterCat('Energía',this)">Energía</button>
+        <button class="tab" onclick="filterCat('Manufactura',this)">Manuf.</button>
+        <button class="tab" onclick="filterCat('Otros',this)">Otros</button>
+      </div>
+      <div style="max-height:230px;overflow-y:auto;">
+        <table class="data-table">
+          <thead><tr><th>Categoría</th><th>Industria</th><th>Veh.</th><th>Revenue</th></tr></thead>
+          <tbody id="catBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP EMPRESAS -->
+  <div class="section-label">Top Empresas &amp; Tipo de Leasing</div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Top empresas por revenue</div>
+      <div class="filter-tabs">
+        <button class="tab active" onclick="filterCo('all',this)">Todas</button>
+        <button class="tab" onclick="filterCo('top5',this)">Top 5</button>
+        <button class="tab" onclick="filterCo('top10',this)">Top 10</button>
+      </div>
+      <div style="max-height:350px;overflow-y:auto;">
+        <table class="data-table">
+          <thead><tr><th>Empresa</th><th>Veh.</th><th>Revenue</th><th>%</th></tr></thead>
+          <tbody id="companyBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <div class="card-title">Revenue por tipo de leasing</div>
+        <div class="chart-wrap" style="height:165px;">
+          <canvas id="barRenta" role="img" aria-label="Revenue por tipo de leasing"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Distribución por sede</div>
+        <div class="sede-row">
+          <div class="sede-card">
+            <div class="sede-name">OP</div>
+            <div class="sede-units" style="color:var(--accent2);">104</div>
+            <div class="sede-rev">$127,401</div>
+          </div>
+          <div class="sede-card">
+            <div class="sede-name">STGO</div>
+            <div class="sede-units" style="color:var(--accent);">31</div>
+            <div class="sede-rev">$39,198</div>
+          </div>
+          <div class="sede-card">
+            <div class="sede-name">SDQC</div>
+            <div class="sede-units" style="color:var(--accent4);">29</div>
+            <div class="sede-rev">$39,212</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COSTO ACTIVO + YIELD -->
+  <div class="section-label">Costo de Activo &amp; Yield</div>
+  <div class="grid2" style="margin-bottom:28px;">
+    <div class="card">
+      <div class="card-title">Costo activo por categoría (USD)</div>
+      <div class="chart-wrap" style="height:210px;">
+        <canvas id="barCosto" role="img" aria-label="Costo activo por categoría"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Yield &amp; resumen de activo</div>
+      <div class="yield-ring">
+        <div class="ring-chart">
+          <canvas id="ringChart"></canvas>
+          <div class="ring-label">
+            <div class="ring-val">3.72%</div>
+            <div class="ring-sub">Yield</div>
+          </div>
+        </div>
+        <div class="yield-stats">
+          <div>
+            <div class="yield-stat-label">Costo activo total</div>
+            <div class="yield-stat-val" style="color:var(--accent4);">$5.53M USD</div>
+          </div>
+          <div>
+            <div class="yield-stat-label">Revenue del período</div>
+            <div class="yield-stat-val" style="color:var(--accent);">$205,811</div>
+          </div>
+          <div>
+            <div class="yield-stat-label">Veh. con precio registrado</div>
+            <div class="yield-stat-val" style="color:var(--accent2);">158 / 164</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Nelly Rent Car · Dashboard Ejecutivo · Generado 21 Mayo 2026</footer>
+</div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────
+const companies = [
+  {name:'PYAM SRL',                          units:37, revenue:48822.56},
+  {name:'ELECNOR SERVICIOS Y PROYECTOS',     units:24, revenue:30541.50},
+  {name:'SOC. ESPAÑOLA MONTAJE',             units:15, revenue:17278.19},
+  {name:'TESELTA SRL',                       units:9,  revenue:11708.96},
+  {name:'ANTILLEAN CONSTRUCTION',            units:7,  revenue:10650.00},
+  {name:'Concremat',                         units:6,  revenue:8600.00},
+  {name:'CONSORCIO CIRCUNVALACION',          units:5,  revenue:7650.00},
+  {name:'Elecnor S.Y.P. (Corp.)',            units:5,  revenue:6650.00},
+  {name:'AGINTECO RD SRL',                   units:3,  revenue:6518.00},
+  {name:'CERVECERIA NACIONAL',               units:3,  revenue:4408.40},
+  {name:'INGESERV SRL',                      units:2,  revenue:4149.82},
+  {name:'BEST EQUIPMENT SERVICE',            units:3,  revenue:3924.53},
+  {name:'ELITE SECURITY SERVICE',            units:9,  revenue:3790.74},
+  {name:'Condal Trade Dominicana',           units:5,  revenue:3760.60},
+  {name:'SOVENTIX CARIBBEAN SRL',            units:2,  revenue:3354.00},
+  {name:'CONSORCIO VILLA CONSUELO',          units:4,  revenue:3200.00},
+  {name:'SYNEOX RAIL SL',                    units:2,  revenue:3200.00},
+  {name:'DELTA COMERCIAL',                   units:1,  revenue:3000.00},
+  {name:'Ynfiniti energy Services',          units:2,  revenue:2006.58},
+  {name:'EUROFRESH DOMINICANA',              units:1,  revenue:1850.00},
+  {name:'KEY WEST CORPORATION',              units:1,  revenue:1750.20},
+  {name:'BETCRIS BANCAS',                    units:1,  revenue:1700.10},
+  {name:'Los Jovillos Solar FV',             units:1,  revenue:1650.00},
+  {name:'MACROINVEST SRL',                   units:2,  revenue:1544.00},
+  {name:'Aaron Moore Williams',              units:2,  revenue:1519.24},
+  {name:'CONSTRUCTORA ARQUINTEX',            units:1,  revenue:1500.00},
+  {name:'Constructora AE SRL',               units:2,  revenue:1499.99},
+  {name:'CORPORACION ISTHMUS RD',            units:1,  revenue:1493.33},
+  {name:'CONSORCIO AZUCARERO',               units:1,  revenue:1473.00},
+  {name:'ANDEL STAR',                        units:1,  revenue:1440.00},
+  {name:'CORPORACION IRASH SRL',             units:1,  revenue:1150.00},
+  {name:'QUANTICO SECURITY',                 units:1,  revenue:1101.60},
+  {name:'ENNOVA ESI INC',                    units:1,  revenue:1000.00},
+  {name:'BELLA ALDEA SRL',                   units:1,  revenue:995.00},
+  {name:'Delta Comercial',                   units:1,  revenue:585.40},
+  {name:'DE ROYAL INTERCONTINENTAL',         units:1,  revenue:345.00},
+];
+const totalRev = 205810.74;
+
+const catData = [
+  // Energía & Industrial
+  {cat:'PickUp',        ind:'Energía & Industrial',       units:31, revenue:38000},
+  {cat:'SUV Intermedio',ind:'Energía & Industrial',       units:9,  revenue:12270},
+  {cat:'SUV Compact',   ind:'Energía & Industrial',       units:3,  revenue:3200},
+  {cat:'Compacto',      ind:'Energía & Industrial',       units:1,  revenue:1000},
+  // Manufactura / Industria
+  {cat:'PickUp',        ind:'Manufactura / Industria',    units:30, revenue:39500},
+  {cat:'SUV Intermedio',ind:'Manufactura / Industria',    units:5,  revenue:6523},
+  {cat:'Compacto',      ind:'Manufactura / Industria',    units:2,  revenue:2800},
+  // Construcción
+  {cat:'PickUp',        ind:'Construcción & Obras',       units:18, revenue:25000},
+  {cat:'Camión',        ind:'Construcción & Obras',       units:8,  revenue:9500},
+  {cat:'SUV Compact',   ind:'Construcción & Obras',       units:3,  revenue:4200},
+  {cat:'SUV Intermedio',ind:'Construcción & Obras',       units:1,  revenue:1500},
+  // Servicios Técnicos
+  {cat:'PickUp',        ind:'Servicios Técnicos',         units:6,  revenue:8000},
+  {cat:'SUV Intermedio',ind:'Servicios Técnicos',         units:2,  revenue:2709},
+  {cat:'SUV Compact',   ind:'Servicios Técnicos',         units:1,  revenue:1000},
+  // Energía Renovable
+  {cat:'PickUp',        ind:'Energía Renovable',          units:3,  revenue:4200},
+  {cat:'SUV Compact',   ind:'Energía Renovable',          units:1,  revenue:1411},
+  {cat:'SUV Intermedio',ind:'Energía Renovable',          units:1,  revenue:1400},
+  // Seguridad
+  {cat:'Compacto',      ind:'Seguridad & Prot.',          units:3,  revenue:2263},
+  {cat:'Motocicleta',   ind:'Seguridad & Prot.',          units:6,  revenue:1320},
+  {cat:'PickUp',        ind:'Seguridad & Prot.',          units:1,  revenue:1230},
+  // Alimentos
+  {cat:'PickUp',        ind:'Alimentos & Beb.',           units:3,  revenue:4408},
+  // Comercio
+  {cat:'SUV Intermedio',ind:'Comercio & Distrib.',        units:4,  revenue:3761},
+  {cat:'PickUp',        ind:'Comercio & Distrib.',        units:2,  revenue:1440},
+  // Otros
+  {cat:'PickUp',        ind:'Otros',                      units:4,  revenue:4800},
+  {cat:'SUV Fullsize',  ind:'Otros',                      units:3,  revenue:5305},
+  {cat:'Camión',        ind:'Otros',                      units:3,  revenue:3011},
+];
+
+// ── Tables ────────────────────────────────────────────────────────────────
+function renderCo(data) {
+  const mx = data[0].revenue;
+  document.getElementById('companyBody').innerHTML = data.map(c => {
+    const pct = ((c.revenue / totalRev) * 100).toFixed(1);
+    const bw  = Math.round((c.revenue / mx) * 55);
+    return `<tr>
+      <td class="company-name" title="${c.name}">${c.name}</td>
+      <td>${c.units}</td>
+      <td>$${c.revenue.toLocaleString('en-US',{maximumFractionDigits:0})}</td>
+      <td><div class="rev-bar-wrap"><div class="rev-bar" style="width:${bw}px"></div>
+        <span style="font-size:10px;color:var(--muted)">${pct}%</span></div></td></tr>`;
+  }).join('') + `<tr><td>Total</td><td>164</td><td>$205,811</td><td></td></tr>`;
+}
+function filterCo(m, btn) {
+  btn.parentNode.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderCo(m === 'top5' ? companies.slice(0,5) : m === 'top10' ? companies.slice(0,10) : companies);
+}
+renderCo(companies);
+
+function shortInd(n) {
+  return n.replace('Energía & Industrial','Energía').replace('Manufactura / Industria','Manuf.')
+          .replace('Construcción & Obras','Constr.').replace('Servicios Técnicos','Serv.Téc.')
+          .replace('Energía Renovable','E.Renov.').replace('Seguridad & Prot.','Seg.')
+          .replace('Alimentos & Beb.','Alim.').replace('Comercio & Distrib.','Comerc.');
+}
+function renderCat(key) {
+  const d = key === 'all' ? catData : catData.filter(r => r.ind.toLowerCase().includes(key.toLowerCase()));
+  document.getElementById('catBody').innerHTML = d.map(r =>
+    `<tr><td>${r.cat}</td><td style="font-size:10px;color:var(--muted)">${shortInd(r.ind)}</td>
+     <td>${r.units}</td><td>$${r.revenue.toLocaleString('en-US',{maximumFractionDigits:0})}</td></tr>`
+  ).join('');
+}
+function filterCat(key, btn) {
+  document.getElementById('catTabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderCat(key);
+}
+renderCat('all');
+
+// ── Charts ────────────────────────────────────────────────────────────────
+Chart.defaults.color = '#6b7a99';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+// Revenue por tipo de leasing
+new Chart(document.getElementById('barRenta'), {
+  type: 'bar',
+  data: {
+    labels: ['Leasing Operativo', 'Leasing Financiero', 'Mini Lease'],
+    datasets: [{
+      data: [85875, 80724, 39212],
+      backgroundColor: ['#00e5a0', '#4f9eff', '#f5c842'],
+      borderRadius: 6, borderSkipped: false
+    }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: {display:false}, tooltip: {callbacks:{label: ctx => ' $'+ctx.parsed.x.toLocaleString()}}},
+    scales: {
+      x: { ticks: {callback: v => '$'+(v/1000).toFixed(0)+'K', font:{size:10}}, grid: {color:'rgba(255,255,255,0.04)'}},
+      y: { ticks: {font:{size:10}}, grid: {display:false}}
+    }
+  }
+});
+
+// Revenue por industria
+new Chart(document.getElementById('barIndustria'), {
+  type: 'bar',
+  data: {
+    labels: ['Energía & Industrial','Manufactura / Ind.','Construcción & Obras',
+             'Servicios Técnicos','Energía Renovable','Otros/Corporativo',
+             'Comercio & Distrib.','Seguridad & Prot.','Alimentos & Beb.','Otros sectores'],
+    datasets: [{
+      data: [54470, 48823, 42261, 11709, 7011, 6105, 5201, 4892, 4408, 20931],
+      backgroundColor: ['#4f9eff','#00e5a0','#a78bfa','#f5c842','#34d399',
+                        '#6b7a99','#fb923c','#ff6b4a','#f472b6','#818cf8'],
+      borderRadius: 6, borderSkipped: false
+    }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: {display:false}, tooltip: {callbacks:{label: ctx => ' $'+ctx.parsed.x.toLocaleString()}}},
+    scales: {
+      x: { ticks: {callback: v => '$'+(v/1000).toFixed(0)+'K', font:{size:10}}, grid: {color:'rgba(255,255,255,0.04)'}},
+      y: { ticks: {font:{size:10}}, grid: {display:false}}
+    }
+  }
+});
+
+// Stacked categorías por industria
+new Chart(document.getElementById('stackedCat'), {
+  type: 'bar',
+  data: {
+    labels: ['Energía & Ind.', 'Manufactura', 'Construcción', 'Serv. Técnicos', 'Seguridad', 'Otros'],
+    datasets: [
+      {label:'PickUp',        data:[38000, 39500, 25000, 8000,  1230, 4800], backgroundColor:'#4f9eff'},
+      {label:'SUV Intermedio',data:[12270, 6523,  1500,  2709,  0,    0   ], backgroundColor:'#00e5a0'},
+      {label:'Camión',        data:[0,     0,     9500,  0,     0,    3011], backgroundColor:'#f5c842'},
+      {label:'SUV Full/Comp.',data:[3200,  0,     4200,  1000,  0,    5305], backgroundColor:'#a78bfa'},
+      {label:'Otros tipos',   data:[1000,  2800,  2061,  0,     3583, 0   ], backgroundColor:'#6b7a99'},
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: {position:'bottom', labels:{font:{size:10}, boxWidth:10, padding:10, color:'#6b7a99'}},
+      tooltip: {callbacks:{label: ctx => ` ${ctx.dataset.label}: $${ctx.parsed.y.toLocaleString()}`}}
+    },
+    scales: {
+      x: {stacked:true, ticks:{font:{size:10}}, grid:{display:false}},
+      y: {stacked:true, ticks:{callback: v => '$'+(v/1000).toFixed(0)+'K', font:{size:10}}, grid:{color:'rgba(255,255,255,0.04)'}}
+    }
+  }
+});
+
+// Costo activo por categoría
+new Chart(document.getElementById('barCosto'), {
+  type: 'bar',
+  data: {
+    labels: ['PickUp', 'SUV Intermedio', 'Camión', 'SUV Fullsize', 'SUV Compact', 'Compacto', 'Motocicleta'],
+    datasets: [{
+      data: [3525466, 731419, 508070, 353261, 304673, 95979, 12270],
+      backgroundColor: ['#4f9eff','#00e5a0','#6b7a99','#a78bfa','#00b4d8','#f5c842','#ff6b4a'],
+      borderRadius: 6, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{display:false}, tooltip:{callbacks:{label: ctx => ' $'+(ctx.parsed.y/1000000).toFixed(2)+'M'}}},
+    scales: {
+      x: { ticks:{font:{size:10}}, grid:{display:false}},
+      y: { ticks:{callback: v => '$'+(v/1000000).toFixed(1)+'M', font:{size:10}}, grid:{color:'rgba(255,255,255,0.04)'}}
+    }
+  }
+});
+
+// Yield ring
+new Chart(document.getElementById('ringChart'), {
+  type: 'doughnut',
+  data: { datasets: [{ data:[3.72, 96.28], backgroundColor:['#00e5a0','rgba(255,255,255,0.05)'], borderWidth:0 }] },
+  options: { responsive:true, maintainAspectRatio:true, cutout:'74%', plugins:{legend:{display:false}, tooltip:{enabled:false}} }
+});
+</script>
+</body>
+</html>
